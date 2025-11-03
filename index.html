@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PouchDB - Tareas</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4A90E2" />
+
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="imagenes/icons/192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="imagenes/icons/512.png" sizes="512x512" />
+
+    <style>
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+            padding: 1rem;
+        }
+
+        fieldset {
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+        }
+
+        .tarea {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: .6rem .8rem;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+            margin-bottom: 0.6rem;
+        }
+
+        .tarea .meta {
+            font-size: 0.9rem;
+            color: #444;
+        }
+
+        .badge-activo {
+            background: #198754;
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .badge-inactivo {
+            background: #dc3545;
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .btn-small {
+            padding: .28rem .5rem;
+            font-size: 0.85rem;
+            border-radius: 6px;
+        }
+
+        #offline-note {
+            position: fixed;
+            left: 12px;
+            bottom: 12px;
+            background: rgba(220, 53, 69, 0.12);
+            color: #b02a37;
+            padding: 6px 10px;
+            border-radius: 12px;
+            display: none;
+            font-weight: 600;
+        }
+
+        #offline-note.visible {
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Gestión de Tareas</h1>
+
+    <fieldset>
+        <legend>Nueva tarea</legend>
+        <p>
+            <label for="nombre">Nombre</label><br />
+            <input type="text" id="nombre" style="width:100%; padding:.5rem; margin-top:.25rem;" />
+        </p>
+        <p>
+            <label for="fecha">Fecha</label><br />
+            <input type="date" id="fecha" style="padding:.4rem; margin-top:.25rem;" />
+        </p>
+        <p>
+            <button type="button" id="btnAdd" class="btn-small">Agregar Tarea</button>
+            <button type="button" id="btnList" class="btn-small" style="margin-left:.5rem;">Listar Tareas</button>
+        </p>
+    </fieldset>
+
+    <div id="lista" aria-live="polite"></div>
+
+    <div id="offline-note">offline — sin conexión</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/pouchdb@9.0.0/dist/pouchdb.min.js"></script>
+    <script src="main.js"></script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(reg => console.log('SW registrado, scope:', reg.scope))
+                .catch(err => console.warn('Error registrando SW:', err));
+        }
+        const offlineNote = document.getElementById('offline-note');
+        function updateOnlineStatus() {
+            if (navigator.onLine) offlineNote.classList.remove('visible');
+            else offlineNote.classList.add('visible');
+        }
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        updateOnlineStatus();
+    </script>
+</body>
+
+</html>
